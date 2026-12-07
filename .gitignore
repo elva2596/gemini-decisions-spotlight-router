@@ -1,0 +1,22 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Environment & local secrets
+.env
+.env.*
+
+# Runtime caches & temp artifacts
+.cta_embeddings_cache.npz
+*.tmp.npz
+
+# Non-code publishing & visual assets (kept local)
+x-post-pack/
+
+# OS / Editor
+.DS_Store
+Thumbs.db

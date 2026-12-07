@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spotlight Router · Gemini Decisions API MVP (250 CTAs)</title>
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --panel: #FFFFFF;
+      --panel-2: #F4F0E8;
+      --surface-dark: #16171B;
+      --surface-dark-2: #1E2026;
+      --border: #E2DDD3;
+      --border-strong: #CFC8BA;
+      --border-dark: #2C2F38;
+      --text: #1B1D22;
+      --muted: #666B78;
+      --text-on-dark: #F1F3F7;
+      --muted-on-dark: #9CA3B2;
+      --mint: #1D8A5A;
+      --mint-bright: #6AD29D;
+      --mint-soft: #E5F5ED;
+      --mint-border: #9FD9BC;
+      --lavender: #604EC0;
+      --lavender-bright: #9D8DF2;
+      --lavender-soft: #EFEBFD;
+      --lavender-border: #C4B7F5;
+      --terracotta: #C24E36;
+      --terracotta-bright: #EB7D65;
+      --terracotta-soft: #FCECE8;
+      --terracotta-border: #E7ACA0;
+      --amber: #B26E16;
+      --amber-soft: #FDF3E2;
+      --amber-border: #E6C792;
+      --accent: #1D8A5A;
+      --accent-soft: #E5F5ED;
+      --green: #1D8A5A;
+      --red: #C24E36;
+      --purple: #604EC0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(168, 160, 146, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(168, 160, 146, 0.16) 1px, transparent 1px);
+      background-size: 32px 32px;
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(250, 248, 245, 0.92);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--text);
+    }
+    .brand-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--surface-dark);
+      color: var(--mint-bright);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 900;
+      border: 1px solid var(--border-dark);
+    }
+    .pill {
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--lavender-soft);
+      color: var(--lavender);
+      border: 1px solid var(--lavender-border);
+      font-weight: 600;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .key-input {
+      background: var(--panel);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 13px;
+      width: 240px;
+      outline: none;
+    }
+    .key-input:focus { border-color: var(--mint); }
+    .btn {
+      background: var(--panel);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover { border-color: #9A9386; background: var(--panel-2); }
+    .btn-primary {
+      background: var(--surface-dark);
+      border-color: var(--surface-dark);
+      color: var(--mint-bright);
+      font-weight: 700;
+    }
+    .btn-primary:hover { background: #262932; }
+    .btn-danger {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
+      color: #fff;
+      font-weight: 600;
+    }
+    .btn-danger:hover { background: #AD412B; }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+    }
+
+    /* Spotlight Search Hero */
+    .spotlight-box {
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 12px 32px rgba(27, 29, 34, 0.06);
+      margin-bottom: 20px;
+    }
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface-dark);
+      border: 1.5px solid var(--border-dark);
+      border-radius: 12px;
+      padding: 6px 8px 6px 14px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .search-row:focus-within {
+      border-color: var(--mint);
+      box-shadow: 0 0 0 3px rgba(29, 138, 90, 0.16);
+    }
+    .search-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-on-dark);
+      font-size: 16px;
+      padding: 9px 4px;
+      outline: none;
+    }
+    .search-input::placeholder { color: #7C8494; }
+    .kbd {
+      font-size: 11px;
+      color: var(--muted-on-dark);
+      background: var(--surface-dark-2);
+      border: 1px solid var(--border-dark);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .mode-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mode-btn {
+      font-size: 12px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .mode-btn.active {
+      background: var(--mint-soft);
+      border-color: var(--mint);
+      color: var(--mint);
+      font-weight: 700;
+    }
+    .opts-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .opts-right label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .samples-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .samples-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .sample-chip {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .sample-chip:hover {
+      border-color: var(--lavender);
+      color: var(--lavender);
+      background: var(--lavender-soft);
+    }
+
+    /* Main Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1.04fr 0.96fr;
+      gap: 18px;
+    }
+    @media (max-width: 920px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(27, 29, 34, 0.04);
+    }
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin: 0 0 14px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Webview Simulation (Light Card + Dark Bar Island) */
+    .webview-shell {
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--panel);
+    }
+    .webview-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      background: var(--surface-dark);
+      border-bottom: 1px solid var(--border-dark);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--mint-bright);
+      word-break: break-all;
+    }
+    .dots { display: flex; gap: 5px; margin-right: 4px; flex-shrink: 0; }
+    .dots span { width: 9px; height: 9px; border-radius: 50%; background: #3D414D; }
+    .webview-body { padding: 18px; background: var(--bg); }
+
+    .status-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .status-ok { background: var(--mint-soft); color: var(--mint); border: 1px solid var(--mint-border); }
+    .status-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+    .status-danger { background: var(--terracotta-soft); color: var(--terracotta); border: 1px solid var(--terracotta-border); }
+    .status-muted { background: var(--panel-2); color: var(--muted); border: 1px solid var(--border); }
+
+    .cta-heading { font-size: 20px; font-weight: 800; margin: 4px 0 6px; color: var(--text); }
+    .cta-desc { font-size: 13px; color: var(--muted); margin: 0 0 14px; line-height: 1.5; }
+    .param-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .param-tag {
+      background: var(--surface-dark);
+      color: var(--text-on-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .param-tag b { color: var(--mint-bright); }
+
+    .disambig-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+    .disambig-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .disambig-item:hover { border-color: var(--lavender); background: var(--lavender-soft); }
+
+    .mini-form { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .mini-form label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; font-weight: 600; }
+    .mini-form input, .mini-form select {
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    /* X-Ray Embedded Dark Telemetry Island (Codez_byVidu + NotebookLM hybrid!) */
+    .xray-island {
+      --text: var(--text-on-dark);
+      --muted: var(--muted-on-dark);
+      background: var(--surface-dark);
+      color: var(--text-on-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .metric {
+      background: var(--surface-dark-2);
+      border: 1px solid var(--border-dark);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .metric-label { font-size: 11px; color: var(--muted-on-dark); }
+    .metric-val { font-size: 16px; font-weight: 800; margin-top: 3px; color: var(--text-on-dark); }
+    .metric-val.zero { color: var(--mint-bright); }
+
+    .prob-row { margin-bottom: 9px; }
+    .prob-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 4px;
+      gap: 8px;
+      color: var(--text-on-dark);
+    }
+    .prob-head code { color: var(--muted-on-dark); }
+    .prob-bar-bg {
+      height: 8px;
+      border-radius: 999px;
+      background: #101114;
+      overflow: hidden;
+      border: 1px solid var(--border-dark);
+    }
+    .prob-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--lavender-bright), var(--mint-bright));
+      transition: width 0.3s ease;
+    }
+
+    details {
+      margin-top: 12px;
+      background: var(--surface-dark-2);
+      border: 1px solid var(--border-dark);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--text-on-dark);
+    }
+    summary { cursor: pointer; color: var(--mint-bright); font-weight: 600; }
+    .recalled-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .recalled-chip {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-dark);
+      border: 1px solid var(--border-dark);
+      color: #D2D6E0;
+    }
+
+    .error-box {
+      background: var(--terracotta-soft);
+      border: 1px solid var(--terracotta-border);
+      color: var(--terracotta);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .empty-state {
+      color: var(--muted);
+      font-size: 13px;
+      padding: 24px 8px;
+      text-align: center;
+      line-height: 1.7;
+    }
+    .xray-island .empty-state { color: var(--muted-on-dark); }
+
+    /* Catalog Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 20, 22, 0.52);
+      display: none;
+      justify-content: flex-end;
+      z-index: 50;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: min(680px, 95vw);
+      height: 100vh;
+      background: var(--bg);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+    .drawer-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel);
+    }
+    .drawer-filters {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .drawer-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .catalog-item {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .catalog-item-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+    .catalog-url {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--mint);
+      margin-top: 6px;
+      word-break: break-all;
+    }
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot" id="brandDot">W</div>
+      <span id="brandTitle">WorkSpace Hub Spotlight</span>
+      <span class="pill" id="statsPill">250 CTAs · 10 业务域</span>
+    </div>
+    <div class="topbar-right">
+      <button class="btn" id="langToggleBtn" title="Switch UI Language (ZH / EN)">中 / EN</button>
+        <input
+          id="apiKeyInput"
+          class="key-input"
+          type="password"
+          placeholder="粘贴 GEMINI_API_KEY（仅存浏览器内存）"
+        />
+        <button class="btn" id="openCatalogBtn">浏览全部 250 CTA</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="spotlight-box">
+        <div class="search-row">
+          <span style="font-size:18px;opacity:0.8">🔍</span>
+          <input
+            id="queryInput"
+            class="search-input"
+            type="text"
+            placeholder="输入任何自然语言，例如：加入会议 88219304412 / 开启背景虚化 / 找一下昨天评审会的录像..."
+            autocomplete="off"
+          />
+          <span class="kbd">Ctrl K</span>
+          <button class="btn btn-primary" id="runBtn">路由跳转</button>
+        </div>
+
+        <div class="controls-row">
+          <div class="mode-group" id="modeGroup">
+            <button class="mode-btn active" id="modeABtn" data-mode="recall_decision" title="本地 BM25 毫秒粗召回 Top-15 + 1 次 Decisions API">
+              ⚡ 模式A：本地粗召回 + Decisions（推荐）
+            </button>
+            <button class="mode-btn" id="hybridModeBtn" data-mode="hybrid_decision" title="BM25 + Gemini Embedding 混合检索 Top-15 + 1 次 Decisions API">
+              🧠 模式B：混合检索(Embedding+BM25) + Decisions
+            </button>
+            <button class="mode-btn" id="modeCBtn" data-mode="parallel_2level" title="1 次请求并行跑 12 题（1 个大类 + 10 个子 choice），覆盖全部 250 CTA">
+              🚀 模式C：单请求 12 题并行（全量 250 CTA）
+            </button>
+          </div>
+
+          <div class="opts-right">
+            <label>
+              <input type="checkbox" id="useCacheToggle" checked />
+              <span id="cacheLabel">开启高频直通缓存</span>
+            </label>
+            <span style="color:var(--text)"><span id="thresholdLabel">置信度阈值:</span>
+              <input type="range" id="thresholdSlider" min="0.50" max="0.92" step="0.02" value="0.72" style="width:76px;accent-color:var(--mint)" />
+              <b id="thresholdVal" style="color:var(--mint)">0.72</b>
+            </span>
+          </div>
+        </div>
+
+        <div class="samples-row">
+          <span class="samples-label" id="samplesLabel">一键体验场景：</span>
+          <button class="sample-chip" data-q-zh="开启背景虚化，换个虚拟背景" data-q-en="Enable virtual background and blur my background" data-label-zh="无参直跳 · 虚拟背景" data-label-en="Direct Jump · Virtual Background">无参直跳 · 虚拟背景</button>
+          <button class="sample-chip" data-q-zh="加入会议 882 1930 4412 密码 6688" data-q-en="Join meeting 882 1930 4412 passcode 6688" data-label-zh="带参抽取 · 加入会议" data-label-en="Param Extract · Join Meeting">带参抽取 · 加入会议</button>
+          <button class="sample-chip" data-q-zh="预约明天下午3点60分钟的产品评审会" data-q-en="Schedule a 60-minute product review meeting tomorrow at 3pm" data-label-zh="多参抽取 · 预约会议" data-label-en="Multi-Param · Schedule Meeting">多参抽取 · 预约会议</button>
+          <button class="sample-chip" data-q-zh="帮我加入一个会议" data-q-en="Help me join a meeting" data-label-zh="缺参补填/降级 · 缺会议号" data-label-en="Missing Param · No Meeting ID">缺参补填/降级 · 缺会议号</button>
+          <button class="sample-chip" data-q-zh="不想用以前那张卡自动续费了" data-q-en="Stop auto-renewing on my old card and update payment method" data-label-zh="语义理解 · 换付款卡" data-label-en="Semantic · Update Billing Card">语义理解 · 换付款卡</button>
+          <button class="sample-chip" data-q-zh="我要永久注销我的账号" data-q-en="Permanently delete my account" data-label-zh="高危护栏 · 需二次确认" data-label-en="Guardrail · Confirm Delete">高危护栏 · 需二次确认</button>
+          <button class="sample-chip" data-q-zh="今天上海天气怎么样？顺便写首诗" data-q-en="What is the weather in Tokyo today and write a haiku" data-label-zh="越界拦截 · 非导航闲聊" data-label-en="Out-of-Scope · Reject Chit-Chat">越界拦截 · 非导航闲聊</button>
+        </div>
+      </section>
+
+      <section class="grid">
+        <!-- Left: Simulated Client Webview -->
+        <div class="card">
+          <div class="card-title">
+            <span id="webviewTitle">前端模拟视图 · Client Webview</span>
+            <span id="actionBadge" style="font-size:11px;color:var(--mint)">等待输入</span>
+          </div>
+          <div id="webviewStage">
+            <div class="empty-state" id="webviewEmpty">
+              在上方输入自然语言，或点击任意一个<b>「一键体验场景」</b>。<br />
+              左侧将模拟前端收到 Deep Link 后的真实交互（自动跳转 / 高危确认卡片 / 缺参补填表单 / Top-3 候选消歧 / 安全拦截），<br />
+              右侧将实时透视 <b>Decisions API</b> 的概率、耗时与 0 输出 Token 消耗。
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: X-Ray Inspector -->
+        <div class="card">
+          <div class="card-title">
+            <span id="xrayTitle">X-Ray 决策透视面板 · Gemini Decisions API</span>
+            <span id="modelBadge" style="font-size:11px;color:var(--lavender)">gemini-decision-1</span>
+          </div>
+          <div class="xray-island" id="xrayStage">
+            <div class="empty-state" id="xrayEmpty">
+              运行一次查询后，这里会展示：<br />
+              • 每一步精确耗时（缓存 / 粗召回 / Decisions API / 按需抽参）<br />
+              • <code>in_scope (noul)</code> 与 <code>target_cta (choice)</code> 校准概率分布<br />
+              • Decisions API 的输入 Token 与 <b>0 输出 Token</b> 实测数据<br />
+              • 可以切换上方 <b>模式 A / B / C</b> 直观对比延迟和 Token 差异！
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 250 CTA Catalog Drawer -->
+    <div class="drawer-backdrop" id="catalogDrawer">
+      <div class="drawer">
+        <div class="drawer-head">
+          <div>
+            <div style="font-weight:700;font-size:16px" id="drawerTitle">WorkSpace Hub 250 个模拟 CTA 注册表</div>
+            <div style="font-size:12px;color:var(--muted)" id="catalogCountText">共 250 条</div>
+          </div>
+          <button class="btn" id="closeCatalogBtn">关闭</button>
+        </div>
+        <div class="drawer-filters">
+          <input id="catalogSearch" class="key-input" style="flex:1;width:auto" placeholder="过滤标题、ID、描述或例句..." />
+          <select id="catalogDomainSelect" class="key-input" style="width:190px">
+            <option value="all" id="drawerAllOpt">全部 10 个业务域 (250)</option>
+          </select>
+        </div>
+      <div class="drawer-list" id="catalogList"></div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      mode: "recall_decision",
+      config: null,
+      loading: false,
+      lastResult: null,
+      embedPollTimer: null,
+      embedStatus: null,
+      desensitize: true,
+      lang: new URLSearchParams(location.search).get("lang") === "en" ? "en" : "zh",
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const isEn = () => state.lang === "en";
+    const t = (zh, en) => (isEn() ? en : zh);
+
+    const EN_DOMAINS = {
+      meetings: "Meetings",
+      team_chat: "Team Chat",
+      phone: "WorkSpace Phone",
+      mail_calendar: "Mail & Calendar",
+      whiteboard_docs: "Whiteboard & Docs",
+      ai_companion: "AI Companion",
+      clips_events: "Clips & Webinars",
+      contacts_org: "Contacts & Org",
+      apps_marketplace: "WorkSpace Apps",
+      settings_account: "Settings & Account",
+    };
+
+    function displayDomain(domainId, fallbackName) {
+      const dom = state.config?.domains?.[domainId];
+      if (isEn()) return dom?.name_en || EN_DOMAINS[domainId] || fallbackName || domainId;
+      return dom?.name_zh || fallbackName || domainId;
+    }
+
+    function displayTitle(item) {
+      if (item && typeof item === "object") {
+        return isEn()
+          ? (item.title_en || displayTitle(item.title))
+          : (item.title_zh || item.title || "");
+      }
+      const text = String(item ?? "");
+      const m = text.match(/^(.*?)\s*\(([^()]+)\)\s*$/);
+      if (m && /[\u4e00-\u9fff]/.test(m[1]) && !/[\u4e00-\u9fff]/.test(m[2])) {
+        return (isEn() ? m[2] : m[1]).trim();
+      }
+      return text;
+    }
+
+    function displayDesc(cta) {
+      if (!cta) return "";
+      return isEn() ? (cta.description || "") : (cta.description_zh || cta.description || "");
+    }
+
+    function displayParamDesc(spec) {
+      if (!spec) return "";
+      return isEn() ? (spec.description || "") : (spec.description_zh || spec.description || "");
+    }
+
+    function displayExamples(cta) {
+      if (!cta) return [];
+      const arr = isEn() ? cta.examples_en : cta.examples_zh;
+      return Array.isArray(arr) && arr.length ? arr : (cta.examples || []);
+    }
+
+    function renderStatsPill() {
+      const cfg = state.config;
+      if (!cfg) {
+        $("statsPill").textContent = t("250 CTAs · 10 业务域", "250 CTAs · 10 Domains");
+        return;
+      }
+      $("statsPill").textContent = isEn()
+        ? `${cfg.total_ctas} CTAs · ${cfg.total_domains} Domains · ${cfg.parameterized_ctas} Param · ${cfg.sensitive_ctas} Guarded`
+        : `${cfg.total_ctas} CTAs · ${cfg.total_domains} 域 · ${cfg.parameterized_ctas} 带参 · ${cfg.sensitive_ctas} 高危`;
+    }
+
+    function renderDomainOptions() {
+      const sel = $("catalogDomainSelect");
+      if (!sel) return;
+      const prevVal = sel.value || "all";
+      const allOpt = $("drawerAllOpt");
+      if (allOpt) {
+        allOpt.textContent = t("全部 10 个业务域 (250)", "All 10 Domains (250)");
+      }
+      if (!state.config?.domains) return;
+      Array.from(sel.querySelectorAll("option:not(#drawerAllOpt)")).forEach((o) => o.remove());
+      Object.entries(state.config.domains).forEach(([id, info]) => {
+        const opt = document.createElement("option");
+        opt.value = id;
+        opt.textContent = `${displayDomain(id, info.name)} (25)`;
+        sel.appendChild(opt);
+      });
+      sel.value = prevVal;
+    }
+
+    function applyUiLanguage() {
+      const en = isEn();
+      document.documentElement.lang = en ? "en" : "zh-CN";
+      $("langToggleBtn").textContent = en ? "EN / 中" : "中 / EN";
+      $("openCatalogBtn").textContent = en ? "Browse 250 CTAs" : "浏览全部 250 CTA";
+      if (!state.loading) {
+        $("runBtn").textContent = en ? "Route" : "路由跳转";
+      }
+      if (state.config?.has_env_api_key) {
+        $("apiKeyInput").placeholder = en
+          ? "✓ Server GEMINI_API_KEY active"
+          : "✓ 已检测到服务端 GEMINI_API_KEY";
+      } else {
+        $("apiKeyInput").placeholder = en
+          ? "Paste GEMINI_API_KEY (local only)"
+          : "粘贴 GEMINI_API_KEY（仅存本地）";
+      }
+      $("queryInput").placeholder = en
+        ? "Type any intent, e.g.: Join meeting 88219304412 / Enable virtual background / Schedule product review..."
+        : "输入任何自然语言，例如：加入会议 88219304412 / 开启背景虚化 / 找一下昨天评审会的录像...";
+      $("webviewTitle").textContent = en
+        ? "Simulated Viewport · WorkSpace Client Webview"
+        : "前端模拟视图 · Client Webview";
+      $("xrayTitle").textContent = en
+        ? "X-Ray Decision Inspector · Gemini Decisions API"
+        : "X-Ray 决策透视面板 · Gemini Decisions API";
+      $("cacheLabel").textContent = en ? "Fast Exact-Match Cache" : "开启高频直通缓存";
+      $("thresholdLabel").textContent = en ? "Confidence Threshold:" : "置信度阈值:";
+      $("samplesLabel").textContent = en ? "Try Scenarios:" : "一键体验场景：";
+
+      $("modeABtn").textContent = en
+        ? "⚡ Mode A: Local BM25 + Decisions (Recommended)"
+        : "⚡ 模式A：本地粗召回 + Decisions（推荐）";
+      $("modeABtn").title = en
+        ? "Sub-ms local BM25 Top-15 recall + 1 Decisions API call"
+        : "本地 BM25 毫秒粗召回 Top-15 + 1 次 Decisions API";
+      $("modeCBtn").textContent = en
+        ? "🚀 Mode C: Single-Call 12 Parallel Questions (All 250)"
+        : "🚀 模式C：单请求 12 题并行（全量 250 CTA）";
+      $("modeCBtn").title = en
+        ? "1 request with 12 parallel questions (1 domain + 10 candidate sets), covering all 250 CTAs"
+        : "1 次请求并行跑 12 题（1 个大类 + 10 个子 choice），覆盖全部 250 CTA";
+      $("hybridModeBtn").title = en
+        ? "BM25 + Gemini Embedding hybrid recall Top-15 + 1 Decisions API call"
+        : "BM25 + Gemini Embedding 混合检索 Top-15 + 1 次 Decisions API";
+      updateHybridBtnLabel(state.embedStatus);
+
+      document.querySelectorAll(".sample-chip[data-label-zh]").forEach((chip) => {
+        chip.textContent = en ? chip.dataset.labelEn : chip.dataset.labelZh;
+      });
+
+      $("drawerTitle").textContent = en
+        ? "WorkSpace Hub 250 Mock CTA Registry"
+        : "WorkSpace Hub 250 个模拟 CTA 注册表";
+      $("closeCatalogBtn").textContent = en ? "Close" : "关闭";
+      $("catalogSearch").placeholder = en
+        ? "Filter title, ID, description, or examples..."
+        : "过滤标题、ID、描述或例句...";
+      if ($("catalogCountText") && !$("catalogDrawer").classList.contains("open")) {
+        $("catalogCountText").textContent = en ? "250 CTAs total" : "共 250 条";
+      }
+
+      renderStatsPill();
+      renderDomainOptions();
+
+      if (!state.lastResult) {
+        $("actionBadge").textContent = en ? "Waiting for input" : "等待输入";
+        $("webviewStage").innerHTML = en
+          ? `<div class="empty-state" id="webviewEmpty">
+              Enter any natural-language request above, or click any <b>Try Scenarios</b> chip.<br />
+              The left panel simulates the client Webview handling Deep Links (Direct Jump / Sensitive Guardrail / Inline Missing-Param Form / Top-3 Disambiguation / Out-of-Scope Rejection).<br />
+              The right panel inspects <b>Decisions API</b> probabilities, latency, and 0 output tokens in real time.
+            </div>`
+          : `<div class="empty-state" id="webviewEmpty">
+              在上方输入自然语言，或点击任意一个<b>「一键体验场景」</b>。<br />
+              左侧将模拟前端收到 Deep Link 后的真实交互（自动跳转 / 高危确认卡片 / 缺参补填表单 / Top-3 候选消歧 / 安全拦截），<br />
+              右侧将实时透视 <b>Decisions API</b> 的概率、耗时与 0 输出 Token 消耗。
+            </div>`;
+        $("xrayStage").innerHTML = en
+          ? `<div class="empty-state" id="xrayEmpty">
+              Run a query to inspect:<br />
+              • Stage-by-stage timing (Cache / Coarse Recall / Decisions API / Param Extraction)<br />
+              • Calibrated <code>in_scope (noul)</code> &amp; <code>target_cta (choice)</code> probabilities<br />
+              • Decisions API input tokens and verified <b>0 output tokens</b><br />
+              • Switch <b>Mode A / B / C</b> above to compare latency and token trade-offs live!
+            </div>`
+          : `<div class="empty-state" id="xrayEmpty">
+              运行一次查询后，这里会展示：<br />
+              • 每一步精确耗时（缓存 / 粗召回 / Decisions API / 按需抽参）<br />
+              • <code>in_scope (noul)</code> 与 <code>target_cta (choice)</code> 校准概率分布<br />
+              • Decisions API 的输入 Token 与 <b>0 输出 Token</b> 实测数据<br />
+              • 可以切换上方 <b>模式 A / B / C</b> 直观对比延迟和 Token 差异！
+            </div>`;
+      } else {
+        renderWebview(state.lastResult);
+        renderXray(state.lastResult);
+      }
+
+      if ($("catalogDrawer").classList.contains("open")) {
+        loadCatalog();
+      }
+    }
+
+    $("langToggleBtn")?.addEventListener("click", () => {
+      state.lang = state.lang === "zh" ? "en" : "zh";
+      const url = new URL(location.href);
+      if (state.lang === "en") url.searchParams.set("lang", "en");
+      else url.searchParams.delete("lang");
+      history.replaceState(null, "", url.toString());
+      applyUiLanguage();
+    });
+
+    function brandText(str) {
+      return str == null ? "" : String(str);
+    }
+
+    function updateHybridBtnLabel(es) {
+      const btn = $("hybridModeBtn");
+      if (!btn) return;
+      state.embedStatus = es || state.embedStatus;
+      const s = state.embedStatus;
+      if (!s) {
+        btn.textContent = t(
+          "🧠 模式B：混合检索(Embedding+BM25) + Decisions",
+          "🧠 Mode B: Hybrid (Embedding+BM25) + Decisions"
+        );
+        return;
+      }
+      if (s.ready) {
+        btn.textContent = isEn()
+          ? `🧠 Mode B: Hybrid (Cached ${s.total}/${s.total}) + Decisions`
+          : `🧠 模式B：混合检索(已缓存 ${s.total}/${s.total}) + Decisions`;
+      } else if (s.state === "waiting_quota") {
+        btn.textContent = isEn()
+          ? `🧠 Mode B: Hybrid (Building ${s.built}/${s.total} · Wait ${s.retry_in_sec}s)`
+          : `🧠 模式B：混合检索(构建 ${s.built}/${s.total} · 冷却${s.retry_in_sec}s)`;
+      } else if (s.state === "building") {
+        btn.textContent = isEn()
+          ? `🧠 Mode B: Hybrid (Building ${s.built}/${s.total}...)`
+          : `🧠 模式B：混合检索(构建中 ${s.built}/${s.total}...)`;
+      } else {
+        btn.textContent = t(
+          "🧠 模式B：混合检索(Embedding+BM25) + Decisions",
+          "🧠 Mode B: Hybrid (Embedding+BM25) + Decisions"
+        );
+      }
+    }
+
+    function ensureEmbedPolling(es) {
+      updateHybridBtnLabel(es);
+      if (es && (es.state === "building" || es.state === "waiting_quota")) {
+        if (!state.embedPollTimer) {
+          state.embedPollTimer = setInterval(async () => {
+            try {
+              const r = await fetch("/api/embeddings/status");
+              const latest = await r.json();
+              updateHybridBtnLabel(latest);
+              const banner = $("hybridStatusLive");
+              if (banner) {
+                if (latest.ready) {
+                  banner.className = "status-banner status-ok";
+                  banner.textContent = isEn()
+                    ? `✓ Embedding index ready & cached locally (${latest.total}/${latest.total}); next query uses full hybrid recall`
+                    : `✓ Embedding 向量索引已构建完成并本地缓存 (${latest.total}/${latest.total})，再次查询将启用全量混合检索`;
+                } else if (latest.state === "waiting_quota") {
+                  banner.textContent = isEn()
+                    ? `⏳ Building Embedding index in background (${latest.built}/${latest.total}); retrying in ${latest.retry_in_sec}s (BM25 fallback active)`
+                    : `⏳ Embedding 索引后台构建中 (${latest.built}/${latest.total})，Free Tier 100/分限流冷却 ${latest.retry_in_sec}s 后自动续建；当前请求已自动降级为 BM25`;
+                } else if (latest.state === "building") {
+                  banner.textContent = isEn()
+                    ? `⏳ Building Embedding index in background (${latest.built}/${latest.total})... BM25 fallback active`
+                    : `⏳ Embedding 索引后台构建中 (${latest.built}/${latest.total})... 当前请求已自动降级为 BM25`;
+                }
+              }
+              if (latest.ready || latest.state === "error" || latest.state === "idle") {
+                clearInterval(state.embedPollTimer);
+                state.embedPollTimer = null;
+              }
+            } catch (_) {}
+          }, 3000);
+        }
+      } else if (state.embedPollTimer) {
+        clearInterval(state.embedPollTimer);
+        state.embedPollTimer = null;
+      }
+    }
+
+    async function init() {
+      const res = await fetch("/api/config");
+      state.config = await res.json();
+      ensureEmbedPolling(state.config.embedding_status);
+      applyUiLanguage();
+      if (location.hash === "#catalog") {
+        $("catalogDrawer").classList.add("open");
+        loadCatalog();
+      }
+    }
+
+    // Mode switcher
+    $("modeGroup").addEventListener("click", (e) => {
+      const btn = e.target.closest(".mode-btn");
+      if (!btn) return;
+      document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.mode = btn.dataset.mode;
+    });
+
+    $("thresholdSlider").addEventListener("input", (e) => {
+      $("thresholdVal").textContent = Number(e.target.value).toFixed(2);
+    });
+
+    // Sample chips
+    document.querySelectorAll(".sample-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const q = isEn() ? (chip.dataset.qEn || chip.dataset.q) : (chip.dataset.qZh || chip.dataset.q);
+        $("queryInput").value = q;
+        runRoute();
+      });
+    });
+
+    // Ctrl+K / Cmd+K focus
+    window.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        $("queryInput").focus();
+        $("queryInput").select();
+      }
+    });
+
+    $("queryInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") runRoute();
+    });
+    $("runBtn").addEventListener("click", runRoute);
+
+    async function runRoute() {
+      const query = $("queryInput").value.trim();
+      if (!query || state.loading) return;
+
+      state.loading = true;
+      $("runBtn").innerHTML = `<span class="spinner"></span> ${t("路由中", "Routing")}`;
+      $("actionBadge").textContent = t("处理中...", "Processing...");
+
+      try {
+        const res = await fetch("/api/route", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query,
+            mode: state.mode,
+            use_cache: $("useCacheToggle").checked,
+            api_key: $("apiKeyInput").value.trim() || null,
+            confidence_threshold: Number($("thresholdSlider").value),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || `HTTP ${res.status}`);
+        }
+        state.lastResult = data;
+        renderWebview(data);
+        renderXray(data);
+      } catch (err) {
+        $("actionBadge").textContent = t("错误", "Error");
+        $("webviewStage").innerHTML = `<div class="error-box"><b>${t("调用失败：", "Request Failed: ")}</b>${escapeHtml(err.message)}</div>`;
+      } finally {
+        state.loading = false;
+        $("runBtn").textContent = t("路由跳转", "Route");
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderParamsHtml(params) {
+      const entries = Object.entries(params || {}).filter(([, v]) => v !== "" && v !== null && v !== undefined);
+      if (!entries.length) return "";
+      return `<div class="param-list">${entries
+        .map(([k, v]) => `<div class="param-tag"><b>${escapeHtml(k)}</b> = ${escapeHtml(v)}</div>`)
+        .join("")}</div>`;
+    }
+
+    function renderWebview(data, confirmedOverride = false) {
+      const action = confirmedOverride ? "navigate" : data.action;
+      const cta = data.cta;
+      const badgeMap = {
+        navigate: [t("自动跳转 (navigate)", "Auto Navigate (navigate)"), "status-ok"],
+        confirm: [t("高危动作 · 等待确认 (confirm)", "Sensitive Action · Confirm Required"), "status-danger"],
+        missing_params: [t("缺少必填参数 (missing_params)", "Missing Required Params"), "status-warn"],
+        disambiguate: [t("低置信度 · 候选消歧 (disambiguate)", "Low Confidence · Disambiguate"), "status-warn"],
+        not_found: [t("非导航意图 / 未匹配 (not_found)", "Out-of-Scope / Not Found"), "status-muted"],
+      };
+      const [badgeText, badgeCls] = badgeMap[action] || [action, "status-muted"];
+      $("actionBadge").textContent = badgeText;
+
+      if (action === "navigate" && cta) {
+        const domainName = displayDomain(cta.domain, state.config?.domains?.[cta.domain]?.name);
+        $("webviewStage").innerHTML = `
+          <div class="webview-shell">
+            <div class="webview-bar">
+              <div class="dots"><span></span><span></span><span></span></div>
+              <span>${escapeHtml(brandText(data.url))}</span>
+            </div>
+            <div class="webview-body">
+              <div class="status-banner ${badgeCls}">✓ ${t("前端已安全跳转目标 Deep Link 页面", "Client safely navigated to target Deep Link")}</div>
+              <div class="cta-heading">${escapeHtml(displayTitle(cta))}</div>
+              <div class="cta-desc">${escapeHtml(displayDesc(cta))}</div>
+              <div style="font-size:12px;color:var(--muted)">
+                ${t("所属业务域:", "Domain:")} <b style="color:var(--text)">${escapeHtml(domainName)}</b>
+                &nbsp;·&nbsp; CTA ID: <code>${escapeHtml(cta.id)}</code>
+              </div>
+              ${renderParamsHtml(data.extracted_params)}
+              <div style="margin-top:14px;padding:12px;border-radius:10px;background:var(--mint-soft);border:1px dashed var(--mint-border);font-size:12px;color:var(--mint)">
+                ${t(
+                  `模拟 ${escapeHtml(brandText("WorkSpace Client Webview"))} 已加载该路由视图。URL 完全由后端白名单模板拼装并完成 URL 编码，杜绝模型幻觉链接。`,
+                  `Simulated ${escapeHtml(brandText("WorkSpace Client Webview"))} loaded this route. The URL is assembled and percent-encoded from a strict backend allowlist template, preventing hallucinated links.`
+                )}
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (action === "confirm" && cta) {
+        $("webviewStage").innerHTML = `
+          <div class="webview-shell">
+            <div class="webview-bar">
+              <div class="dots"><span></span><span></span><span></span></div>
+              <span>${t("[已拦截静默跳转]", "[Silent Jump Blocked]")} ${escapeHtml(brandText(data.url))}</span>
+            </div>
+            <div class="webview-body">
+              <div class="status-banner ${badgeCls}">⚠ ${t("高危/敏感操作护栏触发（auto_navigate = false）", "Sensitive Action Guardrail Triggered (auto_navigate = false)")}</div>
+              <div class="cta-heading">${escapeHtml(displayTitle(cta))}</div>
+              <div class="cta-desc">${escapeHtml(displayDesc(cta))}</div>
+              ${renderParamsHtml(data.extracted_params)}
+              <p style="font-size:13px;color:var(--terracotta);margin:10px 0 14px;font-weight:500">
+                ${t(
+                  "即使模型置信度极高，涉及注销、扣费、踢下线、群发或外呼等高危动作也必须由用户显式点击确认。",
+                  "Even at high confidence, destructive or high-risk actions (deletion, billing, removal, mass send, calls) require explicit user confirmation."
+                )}
+              </p>
+              <div style="display:flex;gap:10px">
+                <button class="btn btn-danger" id="confirmJumpBtn">${t("我已确认，执行跳转", "Confirm & Navigate")}</button>
+                <button class="btn" id="cancelJumpBtn">${t("取消", "Cancel")}</button>
+              </div>
+            </div>
+          </div>
+        `;
+        $("confirmJumpBtn").onclick = () => renderWebview(data, true);
+        $("cancelJumpBtn").onclick = () => {
+          $("webviewStage").innerHTML = `<div class="empty-state">${t("已取消高危操作跳转。", "Sensitive navigation cancelled.")}</div>`;
+          $("actionBadge").textContent = t("已取消", "Cancelled");
+        };
+        return;
+      }
+
+      if (action === "missing_params" && cta) {
+        const fieldsHtml = Object.entries(cta.params)
+          .map(([name, spec]) => {
+            const val = data.extracted_params?.[name] ?? "";
+            const isMissing = (data.missing_params || []).includes(name);
+            const reqTag = spec.required
+              ? `<span style="color:#f87171">${t("*必填", "*required")}</span>`
+              : t("(可选)", "(optional)");
+            const label = `${name} ${reqTag} — ${escapeHtml(displayParamDesc(spec))}`;
+            if (spec.enum) {
+              const opts = spec.enum.map((e) => `<option value="${escapeHtml(e)}" ${String(val) === String(e) ? "selected" : ""}>${escapeHtml(e)}</option>`).join("");
+              return `<div><label>${label}</label><select data-param="${escapeHtml(name)}"><option value="">${t("-- 请选择 --", "-- Select --")}</option>${opts}</select></div>`;
+            }
+            return `<div><label>${label}</label><input data-param="${escapeHtml(name)}" value="${escapeHtml(val)}" placeholder="${isMissing ? t("请补充该参数...", "Enter required value...") : ""}" /></div>`;
+          })
+          .join("");
+
+        $("webviewStage").innerHTML = `
+          <div class="webview-shell">
+            <div class="webview-bar">
+              <div class="dots"><span></span><span></span><span></span></div>
+              <span>${escapeHtml(brandText(cta.url_template))}</span>
+            </div>
+            <div class="webview-body">
+              <div class="status-banner ${badgeCls}">🧩 ${t("已锁定页面，但缺少必填参数：", "Target matched, missing required params: ")}${escapeHtml(data.missing_params.join(", "))}</div>
+              <div class="cta-heading">${escapeHtml(displayTitle(cta))}</div>
+              <div class="cta-desc">${t(
+                "为了防止模型瞎编参数跳出 404，前端弹出内联轻表单补全，或一键降级到父级页面。",
+                "Instead of fabricating missing values and causing 404 errors, the client opens an inline form or falls back cleanly to the parent route."
+              )}</div>
+              <div class="mini-form" id="missingParamForm">
+                ${fieldsHtml}
+                <div style="display:flex;gap:10px;margin-top:6px;flex-wrap:wrap">
+                  <button class="btn btn-primary" id="submitMissingBtn">${t("补全参数并跳转", "Complete & Navigate")}</button>
+                  ${data.url ? `<button class="btn" id="fallbackBtn">${t("跳过参数，跳降级页", "Skip & Open Fallback")} (${escapeHtml(brandText(data.url))})</button>` : ""}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        $("submitMissingBtn").onclick = async () => {
+          const params = {};
+          document.querySelectorAll("#missingParamForm [data-param]").forEach((el) => {
+            params[el.dataset.param] = el.value;
+          });
+          await assembleAndRender(cta.id, params);
+        };
+        if (data.url && $("fallbackBtn")) {
+          $("fallbackBtn").onclick = () => {
+            renderWebview({ ...data, action: "navigate", url: data.url, missing_params: [] }, true);
+          };
+        }
+        return;
+      }
+
+      if (action === "disambiguate") {
+        const listHtml = (data.candidates || [])
+          .map((c) => {
+            const pObj = (data.trace?.top_probabilities || []).find((x) => x.id === c.id);
+            const pct = pObj ? `${(pObj.prob * 100).toFixed(1)}%` : "";
+            return `
+              <div class="disambig-item" data-cta-id="${escapeHtml(c.id)}">
+                <div>
+                  <div style="font-weight:600;font-size:14px">${escapeHtml(displayTitle(c))}</div>
+                  <div style="font-size:12px;color:var(--muted);margin-top:3px">${escapeHtml(displayDesc(c))}</div>
+                </div>
+                <span class="pill">${pct || t("选择", "Select")}</span>
+              </div>
+            `;
+          })
+          .join("");
+
+        $("webviewStage").innerHTML = `
+          <div class="status-banner ${badgeCls}">🤔 ${t(`置信度低于阈值（${$("thresholdVal").textContent}），不盲目跳转`, `Confidence below threshold (${$("thresholdVal").textContent}) — asking user instead of guessing`)}</div>
+          <div style="font-size:14px;font-weight:600;margin-bottom:4px">${t("你是不是想打开以下页面？点击直达：", "Did you mean one of these destinations? Click to open:")}</div>
+          <div class="disambig-list">${listHtml}</div>
+        `;
+        document.querySelectorAll(".disambig-item").forEach((el) => {
+          el.onclick = () => assembleAndRender(el.dataset.ctaId, {});
+        });
+        return;
+      }
+
+      // not_found
+      $("webviewStage").innerHTML = `
+        <div class="status-banner ${badgeCls}">🛡 ${t("已拦截非导航请求", "Out-of-Scope Request Blocked")}</div>
+        <div class="cta-heading">${t("未匹配到 WorkSpace Hub 功能页", "No Matching WorkSpace Hub Route")}</div>
+        <div class="cta-desc">
+          ${t(
+            `<code>in_scope (noul)</code> 概率较低或命中 <code>other</code> 兜底项，系统判断这不属于 App 内部跳转意图，已安全拦截而不误跳页面。（生产中可在此将请求无缝转交给普通 AI 问答助手。）`,
+            `<code>in_scope (noul)</code> probability was below gate or matched <code>other</code>. Safely intercepted as a non-navigation query with zero misrouted jumps (hand off to a general assistant in production).`
+          )}
+        </div>
+      `;
+    }
+
+    async function assembleAndRender(ctaId, params) {
+      const res = await fetch("/api/assemble", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cta_id: ctaId, params }),
+      });
+      const assembled = await res.json();
+      renderWebview({ ...assembled, trace: state.lastResult?.trace });
+    }
+
+    function renderXray(data) {
+      const tTrace = data.trace || {};
+      const tm = tTrace.timings_ms || {};
+      const decUsage = tTrace.decision_usage;
+      const paramUsage = tTrace.param_usage;
+
+      const modeLabels = {
+        recall_decision: t("模式A: BM25粗召回 + Decisions", "Mode A: BM25 Recall + Decisions"),
+        hybrid_decision: t("模式B: Hybrid(Embedding+BM25) + Decisions", "Mode B: Hybrid (Embedding+BM25) + Decisions"),
+        parallel_2level: t("模式C: 单请求12题并行(全250 CTA)", "Mode C: 1-Call 12 Parallel (All 250 CTAs)"),
+      };
+      const cacheLabel = tTrace.cache_source === "lru_result"
+        ? t("⚡ LRU 结果缓存命中 (0 AI)", "⚡ LRU Cache Hit (0 AI)")
+        : t("⚡ 高频直通缓存命中 (0 AI)", "⚡ Exact Cache Hit (0 AI)");
+      $("modelBadge").textContent = tTrace.cache_hit ? cacheLabel : (modeLabels[tTrace.mode] || tTrace.mode);
+
+      const inScopeHtml = tTrace.in_scope
+        ? `
+          <div class="prob-row" style="margin-bottom:14px">
+            <div class="prob-head">
+              <span><b>in_scope (noul)</b> · ${t("是否属于应用内导航意图", "In-app navigation gate")}</span>
+              <span><b>${(tTrace.in_scope.noul * 100).toFixed(1)}%</b> (${t("置信度", "Confidence")} ${(tTrace.in_scope.confidence * 100).toFixed(1)}%)</span>
+            </div>
+            <div class="prob-bar-bg">
+              <div class="prob-bar-fill" style="width:${(tTrace.in_scope.noul * 100).toFixed(1)}%;background:${tTrace.in_scope.noul >= 0.45 ? "linear-gradient(90deg, #4BAE7E, #85D8AD)" : "linear-gradient(90deg, #BA5238, #E07A5F)"}"></div>
+            </div>
+          </div>
+        `
+        : "";
+
+      const domainHtml = tTrace.domain_decision
+        ? `
+          <div style="margin-bottom:14px;padding:10px 12px;border-radius:10px;background:var(--surface-dark-2);border:1px solid var(--border-dark)">
+            <div style="font-size:12px;color:var(--lavender-bright);font-weight:700;margin-bottom:8px">
+              ${t("第 0 题 domain (10选1) → 命中：", "Q0 domain (10-way) → Winner: ")}${escapeHtml(displayDomain(tTrace.domain_decision.choice, tTrace.domain_decision.choice))} (${(tTrace.domain_decision.confidence * 100).toFixed(1)}%)
+            </div>
+            ${tTrace.domain_decision.top_domains
+              .map(
+                (d) => `
+                <div class="prob-row">
+                  <div class="prob-head"><span>${escapeHtml(displayDomain(d.id || d.name, d.name))}</span><span>${(d.prob * 100).toFixed(1)}%</span></div>
+                  <div class="prob-bar-bg"><div class="prob-bar-fill" style="width:${(d.prob * 100).toFixed(1)}%;background:linear-gradient(90deg,#6E5DC6,#8E7CE6)"></div></div>
+                </div>
+              `
+              )
+              .join("")}
+          </div>
+        `
+        : "";
+
+      const probsHtml = (tTrace.top_probabilities || []).length
+        ? `
+          <div style="font-size:12px;font-weight:700;color:var(--muted-on-dark);margin-bottom:8px">
+            ${t(`target_cta (choice) 校准概率分布 Top-${tTrace.top_probabilities.length}`, `Calibrated target_cta (choice) Probabilities · Top-${tTrace.top_probabilities.length}`)}
+          </div>
+          ${tTrace.top_probabilities
+            .map(
+              (p) => `
+              <div class="prob-row">
+                <div class="prob-head">
+                  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(displayTitle(p.title))} <code style="color:var(--muted-on-dark)">${escapeHtml(p.id)}</code></span>
+                  <span><b>${(p.prob * 100).toFixed(1)}%</b></span>
+                </div>
+                <div class="prob-bar-bg">
+                  <div class="prob-bar-fill" style="width:${(p.prob * 100).toFixed(1)}%"></div>
+                </div>
+              </div>
+            `
+            )
+            .join("")}
+        `
+        : `<div class="empty-state" style="padding:12px">${t("命中本地高频直通缓存，未调用远端模型。", "Local exact-match cache hit; zero remote model calls.")}</div>`;
+
+      const strategyLabels = {
+        inline_enum: t("枚举并入 Decisions (0ms · 免LLM)", "Inline Enum in Decisions (0ms · No LLM)"),
+        regex: t("本地正则直抽 (<1ms · 免LLM)", "Local Regex Extract (<1ms · No LLM)"),
+        llm_speculative: paramUsage
+          ? `${t("推测并行命中", "Speculative Parallel")} (${paramUsage.input_tokens}in / ${paramUsage.output_tokens}out)`
+          : t("推测并行命中", "Speculative Parallel"),
+        llm_serial: paramUsage
+          ? `${t("串行调用", "Serial Extract")} (${paramUsage.input_tokens}in / ${paramUsage.output_tokens}out)`
+          : t("已调用", "Called"),
+        none: t("已跳过 (0 额外成本)", "Skipped (0 extra cost)"),
+      };
+      const step3Text = strategyLabels[tTrace.param_strategy] || (
+        paramUsage ? `${t("已调用", "Called")} (${paramUsage.input_tokens}in / ${paramUsage.output_tokens}out)` : t("已跳过 (0 额外成本)", "Skipped (0 extra cost)")
+      );
+
+      const tokenCardHtml = decUsage
+        ? `
+          <div class="metrics-grid" style="grid-template-columns:repeat(3,1fr);margin-top:12px">
+            <div class="metric">
+              <div class="metric-label">${t("Decisions 输入 Token", "Decisions Input Tokens")}</div>
+              <div class="metric-val">${decUsage.total_input_tokens}</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">${t("Decisions 输出 Token", "Decisions Output Tokens")}</div>
+              <div class="metric-val zero">${decUsage.total_output_tokens} (${t("零输出", "Zero Output")})</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">${t("Step 3 抽参策略", "Step 3 Param Strategy")}</div>
+              <div class="metric-val" style="font-size:12px">${escapeHtml(step3Text)}</div>
+            </div>
+          </div>
+        `
+        : "";
+
+      const recalledHtml = (tTrace.recalled_candidates || []).length
+        ? `
+          <details>
+            <summary>${t(`查看 Step 1 粗召回的 ${tTrace.recalled_candidates.length} 个候选 CTA（耗时 ${tm.recall} ms）`, `View ${tTrace.recalled_candidates.length} Stage-1 Recalled Candidates (${tm.recall} ms)`)}</summary>
+            <div class="recalled-grid">
+              ${tTrace.recalled_candidates
+                .map((c) => `<span class="recalled-chip">${escapeHtml(displayTitle(c.title).split("(")[0].trim())} <code>${escapeHtml(c.id)}</code></span>`)
+                .join("")}
+            </div>
+          </details>
+        `
+        : "";
+
+      const hs = tTrace.hybrid_status;
+      if (hs) ensureEmbedPolling(hs);
+      let hybridNote = hs?.note || "";
+      if (isEn() && hs) {
+        if (hs.ready && !hs.fallback_to_bm25) {
+          hybridNote = `Hybrid recall active (${state.embedStatus?.total || 250}/${state.embedStatus?.total || 250} embeddings cached)`;
+        } else if (hs.fallback_to_bm25) {
+          hybridNote = "Embedding index unavailable or building — automatically fell back to local BM25 recall";
+        }
+      }
+      const hybridHtml = hs
+        ? `
+          <div id="hybridStatusLive" class="status-banner ${hs.fallback_to_bm25 ? "status-warn" : "status-ok"}" style="display:block;border-radius:10px;padding:8px 12px;margin-bottom:12px;line-height:1.45">
+            ${hs.fallback_to_bm25 ? "⏳ " : "✓ "}${escapeHtml(hybridNote)}
+          </div>
+        `
+        : "";
+
+      $("xrayStage").innerHTML = `
+        <div class="metrics-grid">
+          <div class="metric">
+            <div class="metric-label">${t("粗召回 / 缓存", "Recall / Cache")}</div>
+            <div class="metric-val">${tTrace.cache_hit ? tm.cache : tm.recall} ms</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Decisions API</div>
+            <div class="metric-val">${tm.decision_api} ms</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">${tTrace.param_strategy === "llm_speculative" ? t("抽参额外等待", "Param Wait") : t("按需抽参", "Param Extract")}</div>
+            <div class="metric-val">${tm.param_extract} ms</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">${t("端到端总耗时", "End-to-End Total")}</div>
+            <div class="metric-val" style="color:var(--mint-bright)">${tm.total} ms</div>
+          </div>
+        </div>
+        ${hybridHtml}
+        ${inScopeHtml}
+        ${domainHtml}
+        ${probsHtml}
+        ${tokenCardHtml}
+        ${recalledHtml}
+      `;
+    }
+
+    // Catalog Drawer
+    async function loadCatalog() {
+      const domain = $("catalogDomainSelect").value;
+      const q = $("catalogSearch").value.trim();
+      const params = new URLSearchParams();
+      if (domain !== "all") params.set("domain", domain);
+      if (q) params.set("q", q);
+      const res = await fetch(`/api/catalog?${params.toString()}`);
+      const data = await res.json();
+      $("catalogCountText").textContent = isEn()
+        ? `Showing ${data.total} / 250 CTAs`
+        : `当前显示 ${data.total} / 250 条 CTA`;
+      $("catalogList").innerHTML = data.items
+        .map((c) => {
+          const pKeys = Object.keys(c.params || {});
+          return `
+            <div class="catalog-item">
+              <div class="catalog-item-head">
+                <b style="font-size:14px">${escapeHtml(displayTitle(c))}</b>
+                <div style="display:flex;gap:5px;flex-shrink:0">
+                  <span class="pill">${escapeHtml(displayDomain(c.domain, c.domain))}</span>
+                  ${pKeys.length ? `<span class="pill" style="color:var(--lavender);border-color:var(--lavender-border);background:var(--lavender-soft)">${t("带参", "Params")}(${pKeys.length})</span>` : ""}
+                  ${!c.auto_navigate ? `<span class="pill" style="color:var(--terracotta);border-color:#E59A8B;background:#FCEEEA">${t("高危确认", "Guarded")}</span>` : ""}
+                </div>
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin-top:4px">${escapeHtml(displayDesc(c))}</div>
+              <div class="catalog-url">${escapeHtml(brandText(c.url_template))}</div>
+              <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+                ${displayExamples(c).map((ex) => `<button class="sample-chip drawer-try" data-q="${escapeHtml(ex)}">${t("试一试:", "Try:")} ${escapeHtml(ex)}</button>`).join("")}
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+      document.querySelectorAll(".drawer-try").forEach((btn) => {
+        btn.onclick = () => {
+          $("catalogDrawer").classList.remove("open");
+          $("queryInput").value = btn.dataset.q;
+          runRoute();
+        };
+      });
+    }
+
+    $("openCatalogBtn").onclick = () => {
+      $("catalogDrawer").classList.add("open");
+      loadCatalog();
+    };
+    $("closeCatalogBtn").onclick = () => $("catalogDrawer").classList.remove("open");
+    $("catalogDrawer").onclick = (e) => {
+      if (e.target === $("catalogDrawer")) $("catalogDrawer").classList.remove("open");
+    };
+    $("catalogDomainSelect").onchange = loadCatalog;
+    $("catalogSearch").oninput = loadCatalog;
+
+    init();
+  </script>
+</body>
+</html>
